@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ocala Power Consumption</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Leaflet.js for map -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+    body {
+        font-family: 'Roboto', sans-serif;
+        background: #f4f7f8;
+        color: #333;
+        margin: 0;
+        padding: 0;
+    }
+    header {
+        background: linear-gradient(90deg, #4b6cb7, #182848);
+        color: white;
+        padding: 50px 20px;
+        text-align: center;
+    }
+    header h1 {
+        font-size: 3em;
+        margin: 0;
+        animation: fadeIn 2s ease-in-out;
+    }
+    @keyframes fadeIn { from {opacity:0;} to{opacity:1;} }
+    .container {
+        max-width: 1000px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    .chart-container, .map-container {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    h2 { text-align: center; margin-bottom: 20px; }
+    .info-box {
+        background: #4b6cb7;
+        color: white;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        text-align: center;
+        font-size: 1.2em;
+        transition: transform 0.3s;
+    }
+    .info-box:hover { transform: scale(1.05); cursor: pointer; }
+    #map { height: 500px; border-radius: 12px; }
+    footer { text-align: center; padding: 20px; color: #777; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Ocala Power Consumption</h1>
+    <p>Interactive analysis of Ocala's power usage across key facilities</p>
+</header>
+
+<div class="container">
+
+    <div class="info-box" onclick="alert('Hospital consumes the most power during outages!')">
+        Click me for an important insight
+    </div>
+
+    <div class="chart-container">
+        <h2>Power Distribution Chart (Normal Max)</h2>
+        <canvas id="normalChart"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <h2>Outage Power Distribution (12AM-5:59AM)</h2>
+        <canvas id="outageChart"></canvas>
+    </div>
+
+    <div class="map-container">
+        <h2>Ocala Facilities Map</h2>
+        <div id="map"></div>
+    </div>
+
+</div>
+
+<footer>&copy; 2025 Ocala Power Analysis</footer>
+
+<script>
+    // Facility names and their Normal Max Power
+    const facilities = ['Hospital','Post Office','Fire Station','College Campus','Police Station','Gas Station','Warehouse','K12 School/Living Facilities','Medical Clinic','Grocery Store'];
+    const normalPower = [10299.7,30.6,117.5,2248.2,80.3,537,624.9,3524.1,190.6,3343.5];
+
+    // Chart.js Normal Max Power
+    const ctxNormal = document.getElementById('normalChart').getContext('2d');
+    new Chart(ctxNormal, {
+        type: 'bar',
+        data: {
+            labels: facilities,
+            datasets: [{
+                label: 'Normal Max Power (kW)',
+                data: normalPower,
+                backgroundColor: '#4b6cb7',
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: { display: true, text: 'Normal Maximum Power per Facility' }
+            }
+        }
+    });
+
+    // Outage Power Distribution 12AM-5:59AM
+    const outagePower = [6928.8,126,126,881.8,126,755.9,755.9,1259.8,126,1511.7];
+    const ctxOutage = document.getElementById('outageChart').getContext('2d');
+    new Chart(ctxOutage, {
+        type: 'bar',
+        data: {
+            labels: facilities,
+            datasets: [{
+                label: 'Outage Power Distribution (kW)',
+                data: outagePower,
+                backgroundColor: '#fd7e14',
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: { display: true, text: 'Outage Power Allocation 12AM-5:59AM' }
+            }
+        }
+    });
+
+    // Leaflet.js Map
+    const map = L.map('map').setView([29.1872, -82.1401], 13); // Ocala coordinates
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: 'Map data © <a href="https://openstreetmap.org">OpenStreetMap</a>'
+    }).addTo(map);
+
+    // Example facility coordinates (you can adjust to real coordinates)
+    const facilityLocations = [
+        [29.1872, -82.1401], // Hospital
+        [29.1890, -82.1405], // Post Office
+        [29.1880, -82.1380], // Fire Station
+        [29.1850, -82.1420], // College Campus
+        [29.1865, -82.1390], // Police Station
+        [29.1845, -82.1430], // Gas Station
+        [29.1825, -82.1410], // Warehouse
+        [29.1830, -82.1440], // K12 School
+        [29.1885, -82.1375], // Medical Clinic
+        [29.1895, -82.1365]  // Grocery Store
+    ];
+
+    // Add markers
+    facilities.forEach((name, i) => {
+        L.marker(facilityLocations[i]).addTo(map)
+        .bindPopup(`${name}<br>Normal Max Power: ${normalPower[i]} kW`);
+    });
+
+</script>
+
+</body>
+</html>
